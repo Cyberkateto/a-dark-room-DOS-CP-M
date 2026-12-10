@@ -1,0 +1,78 @@
+ device noslot64k
+ org 100h
+
+ ld hl,STACK_TOP
+ ld de,(6)
+ or a
+ sbc hl,de
+ jr nc,no_memory
+ ld hl,packed_end-1
+ ld de,RAW_END-1
+ call unpack
+ jp 180h
+
+unpack:
+ ld bc,1
+ push bc
+ ld a,80h
+literals:
+ call elias
+ lddr
+ inc c
+ add a,a
+ jr c,new_offset
+ call elias
+match:
+ ex (sp),hl
+ push hl
+ add hl,de
+ lddr
+ inc c
+ pop hl
+ ex (sp),hl
+ add a,a
+ jr nc,literals
+new_offset:
+ inc sp
+ inc sp
+ call elias
+ dec b
+ ret z
+ dec c
+ ld b,c
+ ld c,(hl)
+ dec hl
+ srl b
+ rr c
+ inc bc
+ push bc
+ ld bc,1
+ call c,more
+ inc bc
+ jr match
+more:
+ add a,a
+ rl c
+ rl b
+elias:
+ add a,a
+ jr nz,got_bit
+ ld a,(hl)
+ dec hl
+ rla
+got_bit:
+ jr c,more
+ ret
+
+no_memory:
+ ld de,need_memory
+ ld c,9
+ call 5
+ jp 0
+need_memory: db 'No RAM',13,10,'$'
+
+packed:
+ assert 180h-packed >= PACK_DELTA
+ incbin "../../build/osborne.zx0"
+packed_end:
+ savebin "../../build/osborne.com",100h,packed_end-100h

@@ -1,0 +1,1763 @@
+{
+  "strings": 584,
+  "textBytes": 27447,
+  "events": 47,
+  "scenes": 273,
+  "buttons": 460,
+  "callbacks": 76,
+  "resources": [
+    "torch",
+    "waterskin",
+    "cask",
+    "water tank",
+    "bone spear",
+    "rucksack",
+    "wagon",
+    "convoy",
+    "l armour",
+    "i armour",
+    "s armour",
+    "iron sword",
+    "steel sword",
+    "rifle",
+    "scales",
+    "teeth",
+    "iron",
+    "coal",
+    "steel",
+    "medicine",
+    "bullets",
+    "energy cell",
+    "bolas",
+    "grenade",
+    "bayonet",
+    "alien alloy",
+    "compass",
+    "energy blade",
+    "fluid recycler",
+    "cargo drone",
+    "kinetic armour",
+    "disruptor",
+    "hypo",
+    "stim",
+    "plasma rifle",
+    "glowstone",
+    "laser rifle",
+    "wood",
+    "fur",
+    "meat",
+    "cured meat",
+    "bait",
+    "leather",
+    "sulphur",
+    "cloth",
+    "charm",
+    "hypo blueprint",
+    "kinetic armour blueprint",
+    "disruptor blueprint",
+    "plasma rifle blueprint",
+    "stim blueprint",
+    "glowstone blueprint",
+    "fleet beacon"
+  ],
+  "buildings": [
+    "trap",
+    "cart",
+    "hut",
+    "lodge",
+    "trading post",
+    "tannery",
+    "smokehouse",
+    "workshop",
+    "steelworks",
+    "armoury"
+  ],
+  "states": [
+    "stores.torch",
+    "stores.waterskin",
+    "stores.cask",
+    "stores.water tank",
+    "stores.bone spear",
+    "stores.rucksack",
+    "stores.wagon",
+    "stores.convoy",
+    "stores.l armour",
+    "stores.i armour",
+    "stores.s armour",
+    "stores.iron sword",
+    "stores.steel sword",
+    "stores.rifle",
+    "stores.scales",
+    "stores.teeth",
+    "stores.iron",
+    "stores.coal",
+    "stores.steel",
+    "stores.medicine",
+    "stores.bullets",
+    "stores.energy cell",
+    "stores.bolas",
+    "stores.grenade",
+    "stores.bayonet",
+    "stores.alien alloy",
+    "stores.compass",
+    "stores.energy blade",
+    "stores.fluid recycler",
+    "stores.cargo drone",
+    "stores.kinetic armour",
+    "stores.disruptor",
+    "stores.hypo",
+    "stores.stim",
+    "stores.plasma rifle",
+    "stores.glowstone",
+    "stores.laser rifle",
+    "stores.wood",
+    "stores.fur",
+    "stores.meat",
+    "stores.cured meat",
+    "stores.bait",
+    "stores.leather",
+    "stores.sulphur",
+    "stores.cloth",
+    "stores.charm",
+    "stores.hypo blueprint",
+    "stores.kinetic armour blueprint",
+    "stores.disruptor blueprint",
+    "stores.plasma rifle blueprint",
+    "stores.stim blueprint",
+    "stores.glowstone blueprint",
+    "stores.fleet beacon",
+    "outfit.torch",
+    "outfit.waterskin",
+    "outfit.cask",
+    "outfit.water tank",
+    "outfit.bone spear",
+    "outfit.rucksack",
+    "outfit.wagon",
+    "outfit.convoy",
+    "outfit.l armour",
+    "outfit.i armour",
+    "outfit.s armour",
+    "outfit.iron sword",
+    "outfit.steel sword",
+    "outfit.rifle",
+    "outfit.scales",
+    "outfit.teeth",
+    "outfit.iron",
+    "outfit.coal",
+    "outfit.steel",
+    "outfit.medicine",
+    "outfit.bullets",
+    "outfit.energy cell",
+    "outfit.bolas",
+    "outfit.grenade",
+    "outfit.bayonet",
+    "outfit.alien alloy",
+    "outfit.compass",
+    "outfit.energy blade",
+    "outfit.fluid recycler",
+    "outfit.cargo drone",
+    "outfit.kinetic armour",
+    "outfit.disruptor",
+    "outfit.hypo",
+    "outfit.stim",
+    "outfit.plasma rifle",
+    "outfit.glowstone",
+    "outfit.laser rifle",
+    "outfit.wood",
+    "outfit.fur",
+    "outfit.meat",
+    "outfit.cured meat",
+    "outfit.bait",
+    "outfit.leather",
+    "outfit.sulphur",
+    "outfit.cloth",
+    "outfit.charm",
+    "outfit.hypo blueprint",
+    "outfit.kinetic armour blueprint",
+    "outfit.disruptor blueprint",
+    "outfit.plasma rifle blueprint",
+    "outfit.stim blueprint",
+    "outfit.glowstone blueprint",
+    "outfit.fleet beacon",
+    "stolen.torch",
+    "stolen.waterskin",
+    "stolen.cask",
+    "stolen.water tank",
+    "stolen.bone spear",
+    "stolen.rucksack",
+    "stolen.wagon",
+    "stolen.convoy",
+    "stolen.l armour",
+    "stolen.i armour",
+    "stolen.s armour",
+    "stolen.iron sword",
+    "stolen.steel sword",
+    "stolen.rifle",
+    "stolen.scales",
+    "stolen.teeth",
+    "stolen.iron",
+    "stolen.coal",
+    "stolen.steel",
+    "stolen.medicine",
+    "stolen.bullets",
+    "stolen.energy cell",
+    "stolen.bolas",
+    "stolen.grenade",
+    "stolen.bayonet",
+    "stolen.alien alloy",
+    "stolen.compass",
+    "stolen.energy blade",
+    "stolen.fluid recycler",
+    "stolen.cargo drone",
+    "stolen.kinetic armour",
+    "stolen.disruptor",
+    "stolen.hypo",
+    "stolen.stim",
+    "stolen.plasma rifle",
+    "stolen.glowstone",
+    "stolen.laser rifle",
+    "stolen.wood",
+    "stolen.fur",
+    "stolen.meat",
+    "stolen.cured meat",
+    "stolen.bait",
+    "stolen.leather",
+    "stolen.sulphur",
+    "stolen.cloth",
+    "stolen.charm",
+    "stolen.hypo blueprint",
+    "stolen.kinetic armour blueprint",
+    "stolen.disruptor blueprint",
+    "stolen.plasma rifle blueprint",
+    "stolen.stim blueprint",
+    "stolen.glowstone blueprint",
+    "stolen.fleet beacon",
+    "game.buildings.trap",
+    "game.buildings.cart",
+    "game.buildings.hut",
+    "game.buildings.lodge",
+    "game.buildings.trading post",
+    "game.buildings.tannery",
+    "game.buildings.smokehouse",
+    "game.buildings.workshop",
+    "game.buildings.steelworks",
+    "game.buildings.armoury",
+    "character.perks.boxer",
+    "character.perks.martial artist",
+    "character.perks.unarmed master",
+    "character.perks.barbarian",
+    "character.perks.slow metabolism",
+    "character.perks.desert rat",
+    "character.perks.evasive",
+    "character.perks.precise",
+    "character.perks.scout",
+    "character.perks.stealthy",
+    "character.perks.gastronome",
+    "game.workers.gatherer",
+    "game.workers.hunter",
+    "game.workers.trapper",
+    "game.workers.tanner",
+    "game.workers.charcutier",
+    "game.workers.iron miner",
+    "game.workers.coal miner",
+    "game.workers.sulphur miner",
+    "game.workers.steelworker",
+    "game.workers.armourer",
+    "game.population",
+    "game.builder.level",
+    "game.fire.value",
+    "game.temperature.value",
+    "features.location.world",
+    "features.location.spaceShip",
+    "features.location.fabricator",
+    "game.spaceShip.hull",
+    "game.spaceShip.thrusters",
+    "game.thieves",
+    "game.cityCleared",
+    "world.ship",
+    "world.ironmine",
+    "world.coalmine",
+    "world.sulphurmine",
+    "world.executioner",
+    "world.engineering",
+    "world.medical",
+    "world.martial",
+    "world.command",
+    "world.fabricator",
+    "income.thieves",
+    "local.7.numWood",
+    "local.7.numScales",
+    "local.8.numWood",
+    "local.8.numTeeth",
+    "local.9.numWood",
+    "local.9.numCloth",
+    "local.12.n",
+    "local.33.numWrecked",
+    "local.37.numKilled",
+    "local.39.numKilled",
+    "local.40.numKilled",
+    "local.42.numKilled",
+    "local.44.numKilled",
+    "stores.water",
+    "stores.hp",
+    "blueprints.kinetic armour",
+    "blueprints.disruptor",
+    "blueprints.hypo",
+    "blueprints.stim",
+    "blueprints.plasma rifle",
+    "blueprints.glowstone"
+  ],
+  "landmarks": [
+    [
+      "I",
+      1,
+      5,
+      5,
+      "ironmine"
+    ],
+    [
+      "C",
+      1,
+      10,
+      10,
+      "coalmine"
+    ],
+    [
+      "S",
+      1,
+      20,
+      20,
+      "sulphurmine"
+    ],
+    [
+      "H",
+      10,
+      1,
+      45,
+      "house"
+    ],
+    [
+      "V",
+      5,
+      3,
+      10,
+      "cave"
+    ],
+    [
+      "O",
+      10,
+      10,
+      20,
+      "town"
+    ],
+    [
+      "Y",
+      20,
+      20,
+      45,
+      "city"
+    ],
+    [
+      "W",
+      1,
+      28,
+      28,
+      "ship"
+    ],
+    [
+      "B",
+      10,
+      15,
+      45,
+      "borehole"
+    ],
+    [
+      "F",
+      5,
+      18,
+      45,
+      "battlefield"
+    ],
+    [
+      "M",
+      1,
+      15,
+      45,
+      "swamp"
+    ],
+    [
+      "X",
+      1,
+      28,
+      28,
+      "executioner-intro"
+    ]
+  ],
+  "sceneList": [
+    {
+      "event": "0",
+      "key": "start",
+      "label": "scene_0"
+    },
+    {
+      "event": "0",
+      "key": "hang",
+      "label": "scene_1"
+    },
+    {
+      "event": "0",
+      "key": "spare",
+      "label": "scene_2"
+    },
+    {
+      "event": "0",
+      "key": "start",
+      "label": "scene_3"
+    },
+    {
+      "event": "1",
+      "key": "start",
+      "label": "scene_4"
+    },
+    {
+      "event": "1",
+      "key": "nothing",
+      "label": "scene_5"
+    },
+    {
+      "event": "1",
+      "key": "stuff",
+      "label": "scene_6"
+    },
+    {
+      "event": "2",
+      "key": "start",
+      "label": "scene_7"
+    },
+    {
+      "event": "2",
+      "key": "scales",
+      "label": "scene_8"
+    },
+    {
+      "event": "2",
+      "key": "teeth",
+      "label": "scene_9"
+    },
+    {
+      "event": "2",
+      "key": "cloth",
+      "label": "scene_10"
+    },
+    {
+      "event": "3",
+      "key": "start",
+      "label": "scene_11"
+    },
+    {
+      "event": "3",
+      "key": "scales",
+      "label": "scene_12"
+    },
+    {
+      "event": "3",
+      "key": "teeth",
+      "label": "scene_13"
+    },
+    {
+      "event": "3",
+      "key": "cloth",
+      "label": "scene_14"
+    },
+    {
+      "event": "4",
+      "key": "start",
+      "label": "scene_15"
+    },
+    {
+      "event": "4",
+      "key": "steal",
+      "label": "scene_16"
+    },
+    {
+      "event": "4",
+      "key": "build",
+      "label": "scene_17"
+    },
+    {
+      "event": "5",
+      "key": "start",
+      "label": "scene_18"
+    },
+    {
+      "event": "5",
+      "key": "wood100",
+      "label": "scene_19"
+    },
+    {
+      "event": "5",
+      "key": "wood500",
+      "label": "scene_20"
+    },
+    {
+      "event": "6",
+      "key": "start",
+      "label": "scene_21"
+    },
+    {
+      "event": "6",
+      "key": "fur100",
+      "label": "scene_22"
+    },
+    {
+      "event": "6",
+      "key": "fur500",
+      "label": "scene_23"
+    },
+    {
+      "event": "7",
+      "key": "start",
+      "label": "scene_24"
+    },
+    {
+      "event": "8",
+      "key": "start",
+      "label": "scene_25"
+    },
+    {
+      "event": "8",
+      "key": "agree",
+      "label": "scene_26"
+    },
+    {
+      "event": "9",
+      "key": "start",
+      "label": "scene_27"
+    },
+    {
+      "event": "9",
+      "key": "alloy",
+      "label": "scene_28"
+    },
+    {
+      "event": "9",
+      "key": "cells",
+      "label": "scene_29"
+    },
+    {
+      "event": "9",
+      "key": "scales",
+      "label": "scene_30"
+    },
+    {
+      "event": "9",
+      "key": "nothing",
+      "label": "scene_31"
+    },
+    {
+      "event": "0",
+      "key": "start",
+      "label": "scene_32"
+    },
+    {
+      "event": "0",
+      "key": "nothing",
+      "label": "scene_33"
+    },
+    {
+      "event": "0",
+      "key": "catch",
+      "label": "scene_34"
+    },
+    {
+      "event": "1",
+      "key": "start",
+      "label": "scene_35"
+    },
+    {
+      "event": "2",
+      "key": "start",
+      "label": "scene_36"
+    },
+    {
+      "event": "2",
+      "key": "healed",
+      "label": "scene_37"
+    },
+    {
+      "event": "2",
+      "key": "death",
+      "label": "scene_38"
+    },
+    {
+      "event": "3",
+      "key": "start",
+      "label": "scene_39"
+    },
+    {
+      "event": "3",
+      "key": "healed",
+      "label": "scene_40"
+    },
+    {
+      "event": "3",
+      "key": "death",
+      "label": "scene_41"
+    },
+    {
+      "event": "4",
+      "key": "start",
+      "label": "scene_42"
+    },
+    {
+      "event": "5",
+      "key": "start",
+      "label": "scene_43"
+    },
+    {
+      "event": "0",
+      "key": "start",
+      "label": "scene_44"
+    },
+    {
+      "event": "1",
+      "key": "start",
+      "label": "scene_45"
+    },
+    {
+      "event": "2",
+      "key": "start",
+      "label": "scene_46"
+    },
+    {
+      "event": "3",
+      "key": "start",
+      "label": "scene_47"
+    },
+    {
+      "event": "4",
+      "key": "start",
+      "label": "scene_48"
+    },
+    {
+      "event": "5",
+      "key": "start",
+      "label": "scene_49"
+    },
+    {
+      "event": "6",
+      "key": "start",
+      "label": "scene_50"
+    },
+    {
+      "event": "7",
+      "key": "start",
+      "label": "scene_51"
+    },
+    {
+      "event": "8",
+      "key": "start",
+      "label": "scene_52"
+    },
+    {
+      "event": "9",
+      "key": "start",
+      "label": "scene_53"
+    },
+    {
+      "event": "10",
+      "key": "start",
+      "label": "scene_54"
+    },
+    {
+      "event": "outpost",
+      "key": "start",
+      "label": "scene_55"
+    },
+    {
+      "event": "swamp",
+      "key": "start",
+      "label": "scene_56"
+    },
+    {
+      "event": "swamp",
+      "key": "cabin",
+      "label": "scene_57"
+    },
+    {
+      "event": "swamp",
+      "key": "talk",
+      "label": "scene_58"
+    },
+    {
+      "event": "cave",
+      "key": "start",
+      "label": "scene_59"
+    },
+    {
+      "event": "cave",
+      "key": "a1",
+      "label": "scene_60"
+    },
+    {
+      "event": "cave",
+      "key": "a2",
+      "label": "scene_61"
+    },
+    {
+      "event": "cave",
+      "key": "a3",
+      "label": "scene_62"
+    },
+    {
+      "event": "cave",
+      "key": "b1",
+      "label": "scene_63"
+    },
+    {
+      "event": "cave",
+      "key": "b2",
+      "label": "scene_64"
+    },
+    {
+      "event": "cave",
+      "key": "b3",
+      "label": "scene_65"
+    },
+    {
+      "event": "cave",
+      "key": "b4",
+      "label": "scene_66"
+    },
+    {
+      "event": "cave",
+      "key": "c1",
+      "label": "scene_67"
+    },
+    {
+      "event": "cave",
+      "key": "c2",
+      "label": "scene_68"
+    },
+    {
+      "event": "cave",
+      "key": "end1",
+      "label": "scene_69"
+    },
+    {
+      "event": "cave",
+      "key": "end2",
+      "label": "scene_70"
+    },
+    {
+      "event": "cave",
+      "key": "end3",
+      "label": "scene_71"
+    },
+    {
+      "event": "town",
+      "key": "start",
+      "label": "scene_72"
+    },
+    {
+      "event": "town",
+      "key": "a1",
+      "label": "scene_73"
+    },
+    {
+      "event": "town",
+      "key": "a2",
+      "label": "scene_74"
+    },
+    {
+      "event": "town",
+      "key": "a3",
+      "label": "scene_75"
+    },
+    {
+      "event": "town",
+      "key": "b1",
+      "label": "scene_76"
+    },
+    {
+      "event": "town",
+      "key": "b2",
+      "label": "scene_77"
+    },
+    {
+      "event": "town",
+      "key": "b3",
+      "label": "scene_78"
+    },
+    {
+      "event": "town",
+      "key": "b4",
+      "label": "scene_79"
+    },
+    {
+      "event": "town",
+      "key": "b5",
+      "label": "scene_80"
+    },
+    {
+      "event": "town",
+      "key": "c1",
+      "label": "scene_81"
+    },
+    {
+      "event": "town",
+      "key": "c2",
+      "label": "scene_82"
+    },
+    {
+      "event": "town",
+      "key": "c3",
+      "label": "scene_83"
+    },
+    {
+      "event": "town",
+      "key": "c4",
+      "label": "scene_84"
+    },
+    {
+      "event": "town",
+      "key": "c5",
+      "label": "scene_85"
+    },
+    {
+      "event": "town",
+      "key": "c6",
+      "label": "scene_86"
+    },
+    {
+      "event": "town",
+      "key": "d1",
+      "label": "scene_87"
+    },
+    {
+      "event": "town",
+      "key": "d2",
+      "label": "scene_88"
+    },
+    {
+      "event": "town",
+      "key": "end1",
+      "label": "scene_89"
+    },
+    {
+      "event": "town",
+      "key": "end2",
+      "label": "scene_90"
+    },
+    {
+      "event": "town",
+      "key": "end3",
+      "label": "scene_91"
+    },
+    {
+      "event": "town",
+      "key": "end4",
+      "label": "scene_92"
+    },
+    {
+      "event": "town",
+      "key": "end5",
+      "label": "scene_93"
+    },
+    {
+      "event": "town",
+      "key": "end6",
+      "label": "scene_94"
+    },
+    {
+      "event": "city",
+      "key": "start",
+      "label": "scene_95"
+    },
+    {
+      "event": "city",
+      "key": "a1",
+      "label": "scene_96"
+    },
+    {
+      "event": "city",
+      "key": "a2",
+      "label": "scene_97"
+    },
+    {
+      "event": "city",
+      "key": "a3",
+      "label": "scene_98"
+    },
+    {
+      "event": "city",
+      "key": "a4",
+      "label": "scene_99"
+    },
+    {
+      "event": "city",
+      "key": "b1",
+      "label": "scene_100"
+    },
+    {
+      "event": "city",
+      "key": "b2",
+      "label": "scene_101"
+    },
+    {
+      "event": "city",
+      "key": "b3",
+      "label": "scene_102"
+    },
+    {
+      "event": "city",
+      "key": "b4",
+      "label": "scene_103"
+    },
+    {
+      "event": "city",
+      "key": "b5",
+      "label": "scene_104"
+    },
+    {
+      "event": "city",
+      "key": "b6",
+      "label": "scene_105"
+    },
+    {
+      "event": "city",
+      "key": "b7",
+      "label": "scene_106"
+    },
+    {
+      "event": "city",
+      "key": "b8",
+      "label": "scene_107"
+    },
+    {
+      "event": "city",
+      "key": "c1",
+      "label": "scene_108"
+    },
+    {
+      "event": "city",
+      "key": "c2",
+      "label": "scene_109"
+    },
+    {
+      "event": "city",
+      "key": "c3",
+      "label": "scene_110"
+    },
+    {
+      "event": "city",
+      "key": "c4",
+      "label": "scene_111"
+    },
+    {
+      "event": "city",
+      "key": "c5",
+      "label": "scene_112"
+    },
+    {
+      "event": "city",
+      "key": "c6",
+      "label": "scene_113"
+    },
+    {
+      "event": "city",
+      "key": "c7",
+      "label": "scene_114"
+    },
+    {
+      "event": "city",
+      "key": "c8",
+      "label": "scene_115"
+    },
+    {
+      "event": "city",
+      "key": "c9",
+      "label": "scene_116"
+    },
+    {
+      "event": "city",
+      "key": "c10",
+      "label": "scene_117"
+    },
+    {
+      "event": "city",
+      "key": "c11",
+      "label": "scene_118"
+    },
+    {
+      "event": "city",
+      "key": "c12",
+      "label": "scene_119"
+    },
+    {
+      "event": "city",
+      "key": "c13",
+      "label": "scene_120"
+    },
+    {
+      "event": "city",
+      "key": "d1",
+      "label": "scene_121"
+    },
+    {
+      "event": "city",
+      "key": "d2",
+      "label": "scene_122"
+    },
+    {
+      "event": "city",
+      "key": "d3",
+      "label": "scene_123"
+    },
+    {
+      "event": "city",
+      "key": "d4",
+      "label": "scene_124"
+    },
+    {
+      "event": "city",
+      "key": "d5",
+      "label": "scene_125"
+    },
+    {
+      "event": "city",
+      "key": "d6",
+      "label": "scene_126"
+    },
+    {
+      "event": "city",
+      "key": "d7",
+      "label": "scene_127"
+    },
+    {
+      "event": "city",
+      "key": "d8",
+      "label": "scene_128"
+    },
+    {
+      "event": "city",
+      "key": "d9",
+      "label": "scene_129"
+    },
+    {
+      "event": "city",
+      "key": "d10",
+      "label": "scene_130"
+    },
+    {
+      "event": "city",
+      "key": "d11",
+      "label": "scene_131"
+    },
+    {
+      "event": "city",
+      "key": "end1",
+      "label": "scene_132"
+    },
+    {
+      "event": "city",
+      "key": "end2",
+      "label": "scene_133"
+    },
+    {
+      "event": "city",
+      "key": "end3",
+      "label": "scene_134"
+    },
+    {
+      "event": "city",
+      "key": "end4",
+      "label": "scene_135"
+    },
+    {
+      "event": "city",
+      "key": "end5",
+      "label": "scene_136"
+    },
+    {
+      "event": "city",
+      "key": "end6",
+      "label": "scene_137"
+    },
+    {
+      "event": "city",
+      "key": "end7",
+      "label": "scene_138"
+    },
+    {
+      "event": "city",
+      "key": "end8",
+      "label": "scene_139"
+    },
+    {
+      "event": "city",
+      "key": "end9",
+      "label": "scene_140"
+    },
+    {
+      "event": "city",
+      "key": "end10",
+      "label": "scene_141"
+    },
+    {
+      "event": "city",
+      "key": "end11",
+      "label": "scene_142"
+    },
+    {
+      "event": "city",
+      "key": "end12",
+      "label": "scene_143"
+    },
+    {
+      "event": "city",
+      "key": "end13",
+      "label": "scene_144"
+    },
+    {
+      "event": "city",
+      "key": "end14",
+      "label": "scene_145"
+    },
+    {
+      "event": "city",
+      "key": "end15",
+      "label": "scene_146"
+    },
+    {
+      "event": "house",
+      "key": "start",
+      "label": "scene_147"
+    },
+    {
+      "event": "house",
+      "key": "supplies",
+      "label": "scene_148"
+    },
+    {
+      "event": "house",
+      "key": "medicine",
+      "label": "scene_149"
+    },
+    {
+      "event": "house",
+      "key": "occupied",
+      "label": "scene_150"
+    },
+    {
+      "event": "battlefield",
+      "key": "start",
+      "label": "scene_151"
+    },
+    {
+      "event": "borehole",
+      "key": "start",
+      "label": "scene_152"
+    },
+    {
+      "event": "ship",
+      "key": "start",
+      "label": "scene_153"
+    },
+    {
+      "event": "sulphurmine",
+      "key": "start",
+      "label": "scene_154"
+    },
+    {
+      "event": "sulphurmine",
+      "key": "a1",
+      "label": "scene_155"
+    },
+    {
+      "event": "sulphurmine",
+      "key": "a2",
+      "label": "scene_156"
+    },
+    {
+      "event": "sulphurmine",
+      "key": "a3",
+      "label": "scene_157"
+    },
+    {
+      "event": "sulphurmine",
+      "key": "cleared",
+      "label": "scene_158"
+    },
+    {
+      "event": "coalmine",
+      "key": "start",
+      "label": "scene_159"
+    },
+    {
+      "event": "coalmine",
+      "key": "a1",
+      "label": "scene_160"
+    },
+    {
+      "event": "coalmine",
+      "key": "a2",
+      "label": "scene_161"
+    },
+    {
+      "event": "coalmine",
+      "key": "a3",
+      "label": "scene_162"
+    },
+    {
+      "event": "coalmine",
+      "key": "cleared",
+      "label": "scene_163"
+    },
+    {
+      "event": "ironmine",
+      "key": "start",
+      "label": "scene_164"
+    },
+    {
+      "event": "ironmine",
+      "key": "enter",
+      "label": "scene_165"
+    },
+    {
+      "event": "ironmine",
+      "key": "cleared",
+      "label": "scene_166"
+    },
+    {
+      "event": "cache",
+      "key": "start",
+      "label": "scene_167"
+    },
+    {
+      "event": "cache",
+      "key": "underground",
+      "label": "scene_168"
+    },
+    {
+      "event": "cache",
+      "key": "exit",
+      "label": "scene_169"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "1",
+      "label": "scene_170"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "5",
+      "label": "scene_171"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "6",
+      "label": "scene_172"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "7",
+      "label": "scene_173"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "start",
+      "label": "scene_174"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "2-1",
+      "label": "scene_175"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "3-1",
+      "label": "scene_176"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "4-1",
+      "label": "scene_177"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "2-2",
+      "label": "scene_178"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "3-2",
+      "label": "scene_179"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "4-2",
+      "label": "scene_180"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "2-3",
+      "label": "scene_181"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "3-3",
+      "label": "scene_182"
+    },
+    {
+      "event": "executioner-intro",
+      "key": "4-3",
+      "label": "scene_183"
+    },
+    {
+      "event": "executioner-antechamber",
+      "key": "start",
+      "label": "scene_184"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "4",
+      "label": "scene_185"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "6",
+      "label": "scene_186"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "7",
+      "label": "scene_187"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "8",
+      "label": "scene_188"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "start",
+      "label": "scene_189"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "1-1",
+      "label": "scene_190"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "2-1a",
+      "label": "scene_191"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "2-1b",
+      "label": "scene_192"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "3-1",
+      "label": "scene_193"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "1-2",
+      "label": "scene_194"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "2-2",
+      "label": "scene_195"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "3-2a",
+      "label": "scene_196"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "3-2b",
+      "label": "scene_197"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "1-3",
+      "label": "scene_198"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "2-3a",
+      "label": "scene_199"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "2-3b",
+      "label": "scene_200"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "3-3",
+      "label": "scene_201"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "4-heal",
+      "label": "scene_202"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "5-1",
+      "label": "scene_203"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "5-2",
+      "label": "scene_204"
+    },
+    {
+      "event": "executioner-engineering",
+      "key": "7-intro",
+      "label": "scene_205"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "1",
+      "label": "scene_206"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "5",
+      "label": "scene_207"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "6",
+      "label": "scene_208"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "10",
+      "label": "scene_209"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "11",
+      "label": "scene_210"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "12",
+      "label": "scene_211"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "13",
+      "label": "scene_212"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "start",
+      "label": "scene_213"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "2-1",
+      "label": "scene_214"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "3-1",
+      "label": "scene_215"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "4-1",
+      "label": "scene_216"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "2-2",
+      "label": "scene_217"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "3-2a",
+      "label": "scene_218"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "3-2b",
+      "label": "scene_219"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "4-2",
+      "label": "scene_220"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "2-3",
+      "label": "scene_221"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "3-3a",
+      "label": "scene_222"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "3-3b",
+      "label": "scene_223"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "4-3",
+      "label": "scene_224"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "7-1",
+      "label": "scene_225"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "8-1a",
+      "label": "scene_226"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "8-1b",
+      "label": "scene_227"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "9-1",
+      "label": "scene_228"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "7-2",
+      "label": "scene_229"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "8-2a",
+      "label": "scene_230"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "8-2b",
+      "label": "scene_231"
+    },
+    {
+      "event": "executioner-martial",
+      "key": "9-2",
+      "label": "scene_232"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "1",
+      "label": "scene_233"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "2",
+      "label": "scene_234"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "4",
+      "label": "scene_235"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "8",
+      "label": "scene_236"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "9",
+      "label": "scene_237"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "11",
+      "label": "scene_238"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "15",
+      "label": "scene_239"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "16",
+      "label": "scene_240"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "17",
+      "label": "scene_241"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "start",
+      "label": "scene_242"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "3a",
+      "label": "scene_243"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "3b",
+      "label": "scene_244"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "5-1",
+      "label": "scene_245"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "6-1a",
+      "label": "scene_246"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "6-1b",
+      "label": "scene_247"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "7-1",
+      "label": "scene_248"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "5-2",
+      "label": "scene_249"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "6-2a-intro",
+      "label": "scene_250"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "6-2a",
+      "label": "scene_251"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "6-2b",
+      "label": "scene_252"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "7-2",
+      "label": "scene_253"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "10a",
+      "label": "scene_254"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "10b",
+      "label": "scene_255"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "12-1",
+      "label": "scene_256"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "13-1a",
+      "label": "scene_257"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "13-1b",
+      "label": "scene_258"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "14-1",
+      "label": "scene_259"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "12-2",
+      "label": "scene_260"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "13-2a",
+      "label": "scene_261"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "13-2b",
+      "label": "scene_262"
+    },
+    {
+      "event": "executioner-medical",
+      "key": "14-2",
+      "label": "scene_263"
+    },
+    {
+      "event": "executioner-command",
+      "key": "1",
+      "label": "scene_264"
+    },
+    {
+      "event": "executioner-command",
+      "key": "2",
+      "label": "scene_265"
+    },
+    {
+      "event": "executioner-command",
+      "key": "4",
+      "label": "scene_266"
+    },
+    {
+      "event": "executioner-command",
+      "key": "5",
+      "label": "scene_267"
+    },
+    {
+      "event": "executioner-command",
+      "key": "6",
+      "label": "scene_268"
+    },
+    {
+      "event": "executioner-command",
+      "key": "7",
+      "label": "scene_269"
+    },
+    {
+      "event": "executioner-command",
+      "key": "start",
+      "label": "scene_270"
+    },
+    {
+      "event": "executioner-command",
+      "key": "3a",
+      "label": "scene_271"
+    },
+    {
+      "event": "executioner-command",
+      "key": "3b",
+      "label": "scene_272"
+    }
+  ]
+}

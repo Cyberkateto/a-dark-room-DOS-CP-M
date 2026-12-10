@@ -1,0 +1,3 @@
+A Dark Room - doublespeak games. MPL-2.0.
+Modified T1100 / Osborne 1 port.
+Source and license: accompanying package.

@@ -1,0 +1,2102 @@
+ device noslot64k
+ org 180h
+ include "SCHEMA.INC"
+ jp os_boot
+vregs: ds 16,0
+vflags: db 0
+v_sp: dw v_stack_end
+v_stack: ds 256,0
+v_stack_end:
+v_dest: dw 0
+v_dest2: dw 0
+v_left: dw 0
+v_width: db 0
+v_op: db 0
+v_bit: db 0
+v_storebit: db 0
+os_stack: dw 0
+os_clock: dw 0
+os_attr: db 0
+os_row: db 0
+os_col: db 0
+os_error: db 0
+os_fcb: dw 0
+os_offset: dw 0
+os_bufpos: db 128
+os_check: dw 0
+os_len: dw 0
+os_target: dw 0
+os_validate: db 0
+os_raw: db 0
+current_text_id: dw 0
+history_ref: dw 0
+history_base: dw 0
+history_line_start: dw 0
+history_fetch_offset: db 0
+history_fetch_length: db 0
+os_count: db 0
+active_scene: ds 34,0
+active_button: ds 14,0
+scene_bits: ds 3,0
+copy_src: dw 0
+copy_dest: dw 0
+copy_readrec: dw 0
+copy_writerec: dw 0
+copy_remaining: db 0
+os_byte: db 0
+os_probe_counter: db 0
+os_frame_fraction: db 0
+macro_sp: dw macro_stack
+macro_stack: ds 128,0
+os_mapx: dw 0
+os_mapy: dw 0
+fcb_data: db 0,'DARK    DAT'
+ ds 24,0
+fcb_save: db 0,'DARK    SAV'
+ ds 24,0
+fcb_backup: db 0,'DARK    BAK'
+ ds 24,0
+os_dma equ 100h
+os_header: ds 8,0
+os_bdos:
+ push bc
+ push de
+ push hl
+ push ix
+ push iy
+ call 5
+ pop iy
+ pop ix
+ pop hl
+ pop de
+ pop bc
+ ret
+os_putc:
+ push af
+ push bc
+ push de
+ ld e,a
+ ld c,2
+ call os_bdos
+ call os_clock_probe
+ pop de
+ pop bc
+ pop af
+ ret
+os_cursor:
+ ld a,27
+ call os_putc
+ ld a,'='
+ call os_putc
+ ld a,(os_row)
+ add a,32
+ call os_putc
+ ld a,(os_col)
+ add a,32
+ jp os_putc
+os_normal:
+ xor a
+ ld (os_attr),a
+ ld a,27
+ call os_putc
+ ld a,'('
+ jp os_putc
+os_boot:
+ ld (os_stack),sp
+ ld sp,program_end+768
+ ld hl,bss
+ ld de,bss+1
+ ld bc,program_end-bss-1
+ ld (hl),0
+ ldir
+ ld hl,previous
+ ld de,previous+1
+ ld bc,1247
+ ld (hl),255
+ ldir
+ ld a,26
+ call os_putc
+ call os_normal
+ ld hl,os_dma
+ ld de,os_dma+1
+ ld bc,127
+ ld (hl),0
+ ldir
+ ld de,os_dma
+ ld c,26
+ call os_bdos
+ ld hl,fcb_data
+ call file_open
+ jp z,os_fatal
+ ld iy,start
+ jp v_next
+os_fatal:
+ call os_normal
+ ld de,os_failmsg
+ ld c,9
+ call os_bdos
+ jp 0
+os_failmsg: db 13,10,'A DARK ROOM: disk or memory error.',13,10,'$'
+os_quit:
+ call os_save
+ call os_normal
+ ld a,26
+ call os_putc
+ ld sp,(os_stack)
+ jp 0
+v_next:
+ ld a,(os_probe_counter)
+ inc a
+ and 15
+ ld (os_probe_counter),a
+ call z,os_clock_probe
+ ld a,(iy)
+ inc iy
+ or a
+ jp z,v_macro_end
+ cp 43
+ jp nc,v_macro
+ dec a
+ ld l,a
+ ld h,0
+ add hl,hl
+ ld de,v_table
+ add hl,de
+ ld e,(hl)
+ inc hl
+ ld d,(hl)
+ ex de,hl
+ jp (hl)
+v_macro:
+ sub 43
+ ld l,a
+ ld h,0
+ add hl,hl
+ ld de,macro_table
+ add hl,de
+ ld e,(hl)
+ inc hl
+ ld d,(hl)
+ ld hl,(macro_sp)
+ push iy
+ pop bc
+ ld (hl),c
+ inc hl
+ ld (hl),b
+ inc hl
+ ld (macro_sp),hl
+ push de
+ pop iy
+ jp v_next
+v_macro_end:
+ ld hl,(macro_sp)
+ dec hl
+ ld d,(hl)
+ dec hl
+ ld e,(hl)
+ ld (macro_sp),hl
+ push de
+ pop iy
+ jp v_next
+v_table:
+ dw v_mov,v_add,v_adc,v_sub,v_sbb,v_cmp,v_and,v_or,v_xor,v_test,v_xchg
+ dw v_inc,v_dec,v_neg,v_not,v_shl,v_shr,v_sar,v_rcr,v_rol,v_mul,v_imul,v_div,v_push,v_pop
+ dw v_call,v_jmp,v_jcc,v_ret,v_clc,v_stc,v_loop,v_jcxz,v_lodsb,v_stosb,v_stosw,v_movsbr,v_movswr,v_stosbr,v_native,v_next
+v_fetch:
+ ld l,(iy)
+ inc iy
+ ld h,(iy)
+ inc iy
+ ret
+v_decode:
+ xor a
+ ld (v_bit),a
+ ld a,(iy)
+ inc iy
+ cp 80
+ jp nc,v_operand_dict
+ cp 66
+ jp z,v_bit_operand
+ cp 16
+ jr c,v_regword
+ cp 32
+ jr c,v_regbyte
+ cp 32
+ jr z,v_immword
+ cp 33
+ jp z,v_immbyte
+ cp 34
+ jr z,v_memword
+ cp 35
+ jr z,v_membyte
+ cp 52
+ jr nc,v_indexbyte
+ sub 36
+ ld b,2
+ jr v_index
+v_indexbyte:
+ sub 52
+ ld b,1
+v_index:
+ ld e,a
+ ld d,0
+ ld hl,vregs
+ add hl,de
+ ld e,(hl)
+ inc hl
+ ld d,(hl)
+ push de
+ call v_fetch
+ pop de
+ add hl,de
+ ex de,hl
+ jr v_read
+v_regword:
+ ld b,2
+ jr v_reg
+v_regbyte:
+ sub 16
+ ld b,1
+v_reg:
+ ld e,a
+ ld d,0
+ ld hl,vregs
+ add hl,de
+ ex de,hl
+ jr v_read
+v_memword:
+ ld b,2
+ jr v_mem
+v_membyte:
+ ld b,1
+v_mem:
+ call v_fetch
+ ex de,hl
+v_read:
+ ld a,(de)
+ ld l,a
+ ld h,0
+ dec b
+ inc b
+ ret z
+ ld a,b
+ cp 1
+ ret z
+ inc de
+ ld a,(de)
+ ld h,a
+ dec de
+ ret
+v_immword:
+ ld b,2
+ call v_fetch
+ ld de,0
+ ret
+v_operand_dict:
+ sub 80
+ ld l,a
+ ld h,0
+ add hl,hl
+ ld de,operand_table
+ add hl,de
+ ld e,(hl)
+ inc hl
+ ld d,(hl)
+ push iy
+ push de
+ pop iy
+ call v_decode
+ pop iy
+ ret
+v_bit_operand:
+ ld a,(iy)
+ inc iy
+ ld e,a
+ ld d,0
+ ld hl,vregs
+ add hl,de
+ ld e,(hl)
+ inc hl
+ ld d,(hl)
+ push de
+ call v_fetch
+ pop de
+ ld a,e
+ and 7
+ ld b,a
+ ld a,1
+ jr z,v_bit_masked
+v_bit_shift:
+ add a,a
+ djnz v_bit_shift
+v_bit_masked:
+ ld (v_bit),a
+ srl d
+ rr e
+ srl d
+ rr e
+ srl d
+ rr e
+ add hl,de
+ ex de,hl
+ ld a,(v_bit)
+ ld b,a
+ ld a,(de)
+ and b
+ ld hl,0
+ jr z,v_bit_read
+ inc l
+v_bit_read:
+ ld b,1
+ ret
+v_immbyte:
+ ld b,1
+ ld l,(iy)
+ inc iy
+ ld h,0
+ ld de,0
+ ret
+v_first:
+ call v_decode
+ ld (v_dest),de
+ ld (v_left),hl
+ ld a,b
+ ld (v_width),a
+ ld a,(v_bit)
+ ld (v_storebit),a
+ ret
+v_both:
+ call v_first
+ call v_decode
+ ld (v_dest2),de
+ ex de,hl
+ ld hl,(v_left)
+ ret
+v_store:
+ ld de,(v_dest)
+ ld a,(v_storebit)
+ or a
+ jr z,v_store_plain
+ ld b,a
+ ld a,(de)
+ ld c,a
+ ld a,b
+ cpl
+ and c
+ bit 0,l
+ jr z,v_store_bit
+ or b
+v_store_bit:
+ ld (de),a
+ ret
+v_store_plain:
+ ld a,l
+ ld (de),a
+ ld a,(v_width)
+ cp 1
+ ret z
+ inc de
+ ld a,h
+ ld (de),a
+ ret
+v_mov:
+ call v_both
+ ex de,hl
+ call v_store
+ jp v_next
+v_xchg:
+ call v_both
+ push hl
+ ex de,hl
+ call v_store
+ ld de,(v_dest2)
+ ld (v_dest),de
+ pop hl
+ call v_store
+ jp v_next
+v_flags:
+ push af
+ pop bc
+ ld a,c
+ ld (vflags),a
+ ret
+v_result:
+ call v_flags
+ call v_store
+ jp v_next
+v_add:
+ ld a,0
+ jr v_arith
+v_adc:
+ ld a,1
+ jr v_arith
+v_sub:
+ ld a,2
+ jr v_arith
+v_sbb:
+ ld a,3
+ jr v_arith
+v_cmp:
+ ld a,4
+v_arith:
+ ld (v_op),a
+ call v_both
+ ld a,(v_width)
+ cp 1
+ jr z,v_arith8
+ ld a,(vflags)
+ rra
+ ld a,(v_op)
+ cp 1
+ jr z,v_adc16
+ cp 3
+ jr z,v_sbb16
+ cp 0
+ jr z,v_add16
+ or a
+ sbc hl,de
+ jr v_arith_end
+v_adc16:
+ ld a,(vflags)
+ rra
+ adc hl,de
+ jr v_arith_end
+v_sbb16:
+ ld a,(vflags)
+ rra
+ sbc hl,de
+ jr v_arith_end
+v_add16:
+ or a
+ adc hl,de
+ jr v_arith_end
+v_arith8:
+ ld a,(v_op)
+ or a
+ jr z,v_add8
+ dec a
+ jr z,v_adc8
+ dec a
+ jr z,v_sub8
+ dec a
+ jr z,v_sbb8
+v_sub8:
+ ld a,l
+ sub e
+ jr v_arith8_end
+v_add8:
+ ld a,l
+ add a,e
+ jr v_arith8_end
+v_adc8:
+ ld a,(vflags)
+ rra
+ ld a,l
+ adc a,e
+ jr v_arith8_end
+v_sbb8:
+ ld a,(vflags)
+ rra
+ ld a,l
+ sbc a,e
+v_arith8_end:
+ ld l,a
+v_arith_end:
+ call v_flags
+ ld a,(v_op)
+ cp 4
+ jp z,v_next
+ call v_store
+ jp v_next
+v_and:
+ xor a
+ jr v_logic
+v_or:
+ ld a,1
+ jr v_logic
+v_xor:
+ ld a,2
+ jr v_logic
+v_test:
+ ld a,3
+v_logic:
+ ld (v_op),a
+ call v_both
+ ld a,(v_op)
+ cp 1
+ jr z,v_do_or
+ cp 2
+ jr z,v_do_xor
+ ld a,h
+ and d
+ ld h,a
+ ld a,l
+ and e
+ ld l,a
+ jr v_logic_end
+v_do_or:
+ ld a,h
+ or d
+ ld h,a
+ ld a,l
+ or e
+ ld l,a
+ jr v_logic_end
+v_do_xor:
+ ld a,h
+ xor d
+ ld h,a
+ ld a,l
+ xor e
+ ld l,a
+v_logic_end:
+ ld a,h
+ or l
+ push af
+ pop bc
+ res 7,c
+ bit 7,h
+ jr z,v_logic_sign
+ set 7,c
+v_logic_sign:
+ ld a,(v_width)
+ cp 1
+ jr nz,v_logic_flags
+ res 7,c
+ bit 7,l
+ jr z,v_logic_flags
+ set 7,c
+v_logic_flags:
+ res 2,c
+ ld a,c
+ ld (vflags),a
+ ld a,(v_op)
+ cp 3
+ jp z,v_next
+ call v_store
+ jp v_next
+v_inc:
+ call v_first
+ ld de,1
+ or a
+ adc hl,de
+ jr v_inc_end
+v_dec:
+ call v_first
+ ld de,1
+ or a
+ sbc hl,de
+v_inc_end:
+ push af
+ pop bc
+ ld a,(v_width)
+ cp 1
+ jr nz,v_inc_flags
+ ld a,l
+ or a
+ push af
+ pop bc
+v_inc_flags:
+ ld a,(vflags)
+ and 1
+ res 0,c
+ or c
+ ld (vflags),a
+ call v_store
+ jp v_next
+v_neg:
+ call v_first
+ ex de,hl
+ ld hl,0
+ or a
+ sbc hl,de
+ jp v_result
+v_not:
+ call v_first
+ ld a,l
+ cpl
+ ld l,a
+ ld a,h
+ cpl
+ ld h,a
+ call v_store
+ jp v_next
+v_shl:
+ call v_first
+ add hl,hl
+ jr v_shift_end
+v_shr:
+ call v_first
+ srl h
+ rr l
+ jr v_shift_end
+v_sar:
+ call v_first
+ sra h
+ rr l
+ jr v_shift_end
+v_rcr:
+ call v_first
+ ld a,(vflags)
+ rra
+ rr h
+ rr l
+ jr v_rotate_end
+v_rol:
+ call v_first
+ add hl,hl
+ jr nc,v_rotate_end
+ inc l
+v_rotate_end:
+ push af
+ pop bc
+ ld a,(vflags)
+ and 254
+ bit 0,c
+ jr z,v_rotate_flags
+ inc a
+v_rotate_flags:
+ ld (vflags),a
+ call v_store
+ jp v_next
+v_shift_end:
+ push af
+ pop bc
+ ld a,h
+ or l
+ push af
+ pop de
+ ld a,e
+ and 126
+ bit 7,h
+ jr z,v_shift_sign
+ or 128
+v_shift_sign:
+ bit 0,c
+ jr z,v_shift_flags
+ or 1
+v_shift_flags:
+ ld (vflags),a
+ call v_store
+ jp v_next
+v_mul:
+ xor a
+ jr v_multiply
+v_imul:
+ ld a,1
+v_multiply:
+ ld (v_op),a
+ call v_decode
+ ld (v_dest),hl
+ ld bc,(vregs)
+ ld (v_left),bc
+ ld e,l
+ ld d,h
+ ld hl,0
+ ld a,16
+v_mul_loop:
+ add hl,hl
+ rl c
+ rl b
+ jr nc,v_mul_noadd
+ add hl,de
+ jr nc,v_mul_noadd
+ inc bc
+v_mul_noadd:
+ dec a
+ jr nz,v_mul_loop
+ ld (vregs),hl
+ ld a,(v_op)
+ or a
+ jr z,v_mul_done
+ ld h,b
+ ld l,c
+ ld de,(v_left)
+ bit 7,d
+ jr z,v_mul_sign2
+ ld de,(v_dest)
+ or a
+ sbc hl,de
+v_mul_sign2:
+ ld de,(v_dest)
+ bit 7,d
+ jr z,v_mul_sign_end
+ ld de,(v_left)
+ or a
+ sbc hl,de
+v_mul_sign_end:
+ ld b,h
+ ld c,l
+v_mul_done:
+ ld (vregs+6),bc
+ jp v_next
+v_div:
+ call v_decode
+ ld a,h
+ or l
+ jp z,os_fatal
+ ex de,hl
+ ld bc,(vregs)
+ ld hl,(vregs+6)
+ ld a,16
+v_div_loop:
+ sla c
+ rl b
+ adc hl,hl
+ jr c,v_div_sub
+ or a
+ sbc hl,de
+ jr nc,v_div_bit
+ add hl,de
+ jr v_div_next
+v_div_sub:
+ or a
+ sbc hl,de
+v_div_bit:
+ inc c
+v_div_next:
+ dec a
+ jr nz,v_div_loop
+ ld (vregs),bc
+ ld (vregs+6),hl
+ jp v_next
+v_push_hl:
+ ld de,(v_sp)
+ dec de
+ ld a,h
+ ld (de),a
+ dec de
+ ld a,l
+ ld (de),a
+ ld (v_sp),de
+ ret
+v_pop_hl:
+ ld de,(v_sp)
+ ld a,(de)
+ ld l,a
+ inc de
+ ld a,(de)
+ ld h,a
+ inc de
+ ld (v_sp),de
+ ret
+v_push:
+ call v_decode
+ call v_push_hl
+ jp v_next
+v_pop:
+ call v_first
+ call v_pop_hl
+ call v_store
+ jp v_next
+v_call:
+ call v_decode
+ push hl
+ push iy
+ pop hl
+ call v_push_hl
+ pop iy
+ jp v_next
+v_ret:
+ call v_pop_hl
+ push hl
+ pop iy
+ jp v_next
+v_jmp:
+ call v_fetch
+ push hl
+ pop iy
+ jp v_next
+v_jcc:
+ ld a,(iy)
+ inc iy
+ ld (v_op),a
+ call v_fetch
+ push hl
+ ld a,(vflags)
+ ld b,a
+ ld a,(v_op)
+ ld l,a
+ ld h,0
+ add hl,hl
+ ld de,v_conditions
+ add hl,de
+ ld e,(hl)
+ inc hl
+ ld d,(hl)
+ ex de,hl
+ ld a,b
+ jp (hl)
+v_conditions:
+ dw v_z,v_nz,v_b,v_ae,v_a,v_be,v_l,v_ge,v_g,v_le,v_ns,v_s
+v_z:
+ and 64
+ jr v_cond_yes
+v_nz:
+ and 64
+ jr v_cond_no
+v_b:
+ and 1
+ jr v_cond_yes
+v_ae:
+ and 1
+ jr v_cond_no
+v_a:
+ and 65
+ jr v_cond_no
+v_be:
+ and 65
+ jr v_cond_yes
+v_sign:
+ rlca
+ rlca
+ rlca
+ rlca
+ rlca
+ xor b
+ and 128
+ ret
+v_l:
+ call v_sign
+ jr v_cond_yes
+v_ge:
+ call v_sign
+ jr v_cond_no
+v_g:
+ bit 6,a
+ jr nz,v_cond_false
+ call v_sign
+ jr v_cond_no
+v_le:
+ bit 6,a
+ jr nz,v_cond_true
+ call v_sign
+ jr v_cond_yes
+v_ns:
+ and 128
+ jr v_cond_no
+v_s:
+ and 128
+v_cond_yes:
+ jr nz,v_cond_true
+ jr v_cond_false
+v_cond_no:
+ jr z,v_cond_true
+v_cond_false:
+ pop hl
+ jp v_next
+v_cond_true:
+ pop iy
+ jp v_next
+v_clc:
+ ld hl,vflags
+ res 0,(hl)
+ jp v_next
+v_stc:
+ ld hl,vflags
+ set 0,(hl)
+ jp v_next
+v_loop:
+ ld hl,(vregs+4)
+ dec hl
+ ld (vregs+4),hl
+ ld a,h
+ or l
+ jr v_loop_test
+v_jcxz:
+ ld hl,(vregs+4)
+ ld a,h
+ or l
+ jp z,v_jmp
+ jr v_skip_jump
+v_loop_test:
+ jp nz,v_jmp
+v_skip_jump:
+ inc iy
+ inc iy
+ jp v_next
+v_lodsb:
+ ld hl,(vregs+8)
+ ld a,(hl)
+ ld (vregs),a
+ inc hl
+ ld (vregs+8),hl
+ jp v_next
+v_stosb:
+ ld hl,(vregs+10)
+ ld a,(vregs)
+ ld (hl),a
+ inc hl
+ ld (vregs+10),hl
+ jp v_next
+v_stosw:
+ ld hl,(vregs+10)
+ ld de,(vregs)
+ ld (hl),e
+ inc hl
+ ld (hl),d
+ inc hl
+ ld (vregs+10),hl
+ jp v_next
+v_movswr:
+ ld hl,(vregs+4)
+ add hl,hl
+ jr v_move
+v_movsbr:
+ ld hl,(vregs+4)
+v_move:
+ ld b,h
+ ld c,l
+ ld a,b
+ or c
+ jr z,v_rep_end
+ ld hl,(vregs+8)
+ ld de,(vregs+10)
+ ldir
+ ld (vregs+8),hl
+ ld (vregs+10),de
+v_rep_end:
+ ld hl,0
+ ld (vregs+4),hl
+ jp v_next
+v_stosbr:
+ ld bc,(vregs+4)
+ ld a,b
+ or c
+ jr z,v_rep_end
+ ld hl,(vregs+10)
+ ld a,(vregs)
+v_stos_loop:
+ ld (hl),a
+ inc hl
+ dec bc
+ ld d,a
+ ld a,b
+ or c
+ ld a,d
+ jr nz,v_stos_loop
+ ld (vregs+10),hl
+ jr v_rep_end
+v_native:
+ call v_fetch
+ ld de,v_native_done
+ push de
+ jp (hl)
+v_native_done:
+ jp v_next
+os_ticks:
+ ld hl,(os_clock)
+ ld (vregs+6),hl
+ ret
+os_seed:
+ ld a,r
+ ld h,a
+ ld a,(os_frame_fraction)
+ xor 6dh
+ ld l,a
+ ld (seed),hl
+ ret
+os_key:
+ ld hl,0
+ ld (vregs),hl
+ ld e,255
+ ld c,6
+ call os_bdos
+ or a
+ ret z
+ cp 'a'
+ jr c,os_key_upper
+ cp 'z'+1
+ jr nc,os_key_upper
+ sub 32
+os_key_upper:
+ ld hl,0
+ ld l,a
+ cp 5
+ jr z,os_key_isup
+ cp 11
+ jr nz,os_key_down
+os_key_isup:
+ ld l,0
+ ld h,48h
+ jr os_key_done
+os_key_down:
+ cp 24
+ jr z,os_key_isdown
+ cp 10
+ jr nz,os_key_left
+os_key_isdown:
+ ld l,0
+ ld h,50h
+ jr os_key_done
+os_key_left:
+ cp 19
+ jr nz,os_key_right
+ ld l,0
+ ld h,4bh
+ jr os_key_done
+os_key_right:
+ cp 4
+ jr z,os_key_isright
+ cp 12
+ jr nz,os_key_back
+os_key_isright:
+ ld l,0
+ ld h,4dh
+ jr os_key_done
+os_key_back:
+ cp 127
+ jr nz,os_key_tools
+ ld l,8
+ jr os_key_done
+os_key_tools:
+ cp 'T'
+ jr nz,os_key_save
+ ld h,3bh
+ jr os_key_done
+os_key_save:
+ cp 'S'
+ jr nz,os_key_load
+ ld h,3ch
+ jr os_key_done
+os_key_load:
+ cp 'L'
+ jr nz,os_key_quit
+ ld h,3dh
+ jr os_key_done
+os_key_quit:
+ cp 'Q'
+ jr nz,os_key_done
+ ld h,44h
+os_key_done:
+ ld (vregs),hl
+ ret
+os_paint:
+ ld hl,screen
+ ld de,previous
+ xor a
+ ld (os_row),a
+os_paint_row:
+ xor a
+ ld (os_col),a
+os_paint_cell:
+ ld a,(de)
+ cp (hl)
+ jr z,os_paint_next
+ call os_cursor
+os_paint_run:
+ ld a,(hl)
+ ld (de),a
+ and 128
+ ld b,a
+ ld a,(os_attr)
+ cp b
+ jr z,os_paint_char
+ ld a,b
+ ld (os_attr),a
+ ld a,27
+ call os_putc
+ ld a,b
+ or a
+ ld a,'('
+ jr z,os_paint_mode
+ ld a,')'
+os_paint_mode:
+ call os_putc
+os_paint_char:
+ ld a,(hl)
+ and 127
+ call os_putc
+os_paint_next:
+ inc hl
+ inc de
+ ld a,(os_col)
+ inc a
+ ld (os_col),a
+ cp 52
+ jr nz,os_paint_cell
+ ld a,(os_row)
+ inc a
+ ld (os_row),a
+ cp 24
+ jr c,os_paint_row
+ ret
+file_open:
+ ld (os_fcb),hl
+ push hl
+ pop de
+ ld c,15
+ call os_bdos
+ cp 255
+ ret
+file_make:
+ ld (os_fcb),hl
+ push hl
+ pop de
+ ld c,19
+ call os_bdos
+ ld hl,(os_fcb)
+ ld de,12
+ add hl,de
+ ld b,24
+ xor a
+file_clear_fcb:
+ ld (hl),a
+ inc hl
+ djnz file_clear_fcb
+ ld de,(os_fcb)
+ ld c,22
+ call os_bdos
+ ld hl,(os_fcb)
+ cp 255
+ ret
+file_reset:
+ ld hl,0
+ ld (os_offset),hl
+ ld a,128
+ ld (os_bufpos),a
+ xor a
+ ld (os_error),a
+ ret
+file_record:
+ ld hl,(os_offset)
+ add hl,hl
+ ld a,h
+ ld hl,(os_fcb)
+ ld de,33
+ add hl,de
+ ld (hl),a
+ inc hl
+ ld (hl),0
+ inc hl
+ ld (hl),0
+ ld de,(os_fcb)
+ ret
+file_read_record:
+ call file_record
+ ld c,33
+ call os_bdos
+ or a
+ ret z
+ ld a,1
+ ld (os_error),a
+ ret
+file_get:
+ ld a,(os_bufpos)
+ cp 128
+ jr c,file_get_ready
+ call file_read_record
+ xor a
+file_get_ready:
+ ld l,a
+ ld h,1
+ ld b,(hl)
+ inc a
+ ld (os_bufpos),a
+ ld hl,(os_offset)
+ inc hl
+ ld (os_offset),hl
+ ld a,b
+ ret
+file_put:
+ push af
+ ld a,(os_bufpos)
+ and 127
+ ld l,a
+ ld h,1
+ pop af
+ ld (hl),a
+ ld a,l
+ inc a
+ ld (os_bufpos),a
+ ld hl,(os_offset)
+ inc hl
+ ld (os_offset),hl
+ cp 128
+ ret nz
+file_flush:
+ ld hl,(os_offset)
+ dec hl
+ ld (os_offset),hl
+ call file_record
+ ld c,34
+ call os_bdos
+ or a
+ jr z,file_flush_ok
+ ld a,1
+ ld (os_error),a
+file_flush_ok:
+ ld hl,(os_offset)
+ inc hl
+ ld (os_offset),hl
+ xor a
+ ld (os_bufpos),a
+ ret
+file_close:
+ ld a,(os_bufpos)
+ or a
+ call nz,file_flush
+ ld de,(os_fcb)
+ ld c,16
+ jp os_bdos
+os_text:
+ xor a
+ ld (os_error),a
+ ld hl,(vregs)
+ ld (current_text_id),hl
+ add hl,hl
+ ld de,string_table
+ add hl,de
+ ld e,(hl)
+ inc hl
+ ld d,(hl)
+ ld hl,fcb_data
+ ld (os_fcb),hl
+ ld (os_offset),de
+ call file_read_record
+ ld a,(os_offset)
+ and 127
+ ld (os_bufpos),a
+ ld ix,textbuf
+os_text_loop:
+ call file_get
+ ld c,a
+ ld a,(os_error)
+ or a
+ jr nz,os_text_bad
+ ld a,c
+ or a
+ jr z,os_text_end
+ call os_expand
+ jr os_text_loop
+os_text_end:
+ ld (ix),0
+ ret
+os_text_bad:
+ xor a
+ ld (textbuf),a
+ ret
+os_expand:
+ bit 7,a
+ jr nz,os_expand_pair
+ push af
+ push ix
+ pop hl
+ ld de,textbuf+1023
+ or a
+ sbc hl,de
+ jr c,os_expand_write
+ pop af
+ ret
+os_expand_write:
+ pop af
+ ld (ix),a
+ inc ix
+ ret
+os_expand_pair:
+ sub 128
+ ld l,a
+ ld h,0
+ add hl,hl
+ ld de,word_pairs
+ add hl,de
+ ld a,(hl)
+ inc hl
+ ld b,(hl)
+ push bc
+ call os_expand
+ pop bc
+ ld a,b
+ jp os_expand
+os_history_init:
+os_history_flush:
+os_history_load:
+ ld a,1
+ ld (side_dirty),a
+ ret
+os_history_begin:
+ ld hl,(vregs+8)
+ ld (history_base),hl
+ ld de,textbuf
+ or a
+ sbc hl,de
+ ld hl,(vregs+8)
+ jr nz,os_history_literal
+ ld hl,(current_text_id)
+os_history_literal:
+ ld (history_ref),hl
+ ret
+os_history_push:
+ ld hl,(historyhead)
+ add hl,hl
+ add hl,hl
+ ld de,history_ring
+ add hl,de
+ ld de,(history_ref)
+ ld (hl),e
+ inc hl
+ ld (hl),d
+ inc hl
+ push hl
+ ld hl,(history_line_start)
+ ld de,(history_base)
+ or a
+ sbc hl,de
+ ld a,l
+ pop hl
+ ld (hl),a
+ inc hl
+ ld a,(vregs+12)
+ ld (hl),a
+ ld hl,(historyhead)
+ inc l
+ ld h,0
+ ld (historyhead),hl
+ ld hl,(historycount)
+ ld de,256
+ or a
+ sbc hl,de
+ jr nc,os_hist_full
+ ld hl,(historycount)
+ inc hl
+ ld (historycount),hl
+os_hist_full:
+ ld a,1
+ ld (side_dirty),a
+ ret
+os_history_fetch:
+ ld hl,(vregs)
+ ld de,(historyhead)
+ add hl,de
+ ld de,(historycount)
+ or a
+ sbc hl,de
+ ld h,0
+ add hl,hl
+ add hl,hl
+ ld de,history_ring
+ add hl,de
+ ld e,(hl)
+ inc hl
+ ld d,(hl)
+ inc hl
+ ld a,(hl)
+ ld (history_fetch_offset),a
+ inc hl
+ ld a,(hl)
+ ld (history_fetch_length),a
+ or a
+ jr z,os_history_missing
+ ex de,hl
+ ld de,1000
+ or a
+ sbc hl,de
+ add hl,de
+ jr nc,os_history_source
+ ld de,584
+ or a
+ sbc hl,de
+ jr nc,os_history_missing
+ add hl,de
+ ld de,(vregs)
+ push de
+ ld (vregs),hl
+ call os_text
+ pop hl
+ ld (vregs),hl
+ ld hl,textbuf
+os_history_source:
+ ld a,(history_fetch_offset)
+ ld e,a
+ ld d,0
+ add hl,de
+ ld de,textbuf
+ ld a,(history_fetch_length)
+ cp 40
+ jr nc,os_history_missing
+ ld b,a
+ ld c,0
+os_history_character:
+ ld a,(hl)
+ inc hl
+ or a
+ jr z,os_history_finish
+ cp 33
+ jr nc,os_history_letter
+ ld a,c
+ or a
+ jr nz,os_history_character
+ ld a,32
+ ld c,1
+ jr os_history_write
+os_history_letter:
+ ld c,0
+os_history_write:
+ ld (de),a
+ inc de
+ djnz os_history_character
+os_history_finish:
+ xor a
+ ld (de),a
+ ret
+os_history_missing:
+ xor a
+ ld (textbuf),a
+ ret
+os_rle_save:
+ ld (os_fcb),hl
+ ld (os_target),de
+ ld (os_len),bc
+ ld hl,4441h
+ ld (os_header),hl
+ ld hl,SAVE_SCHEMA
+ ld (os_header+2),hl
+ ld (os_header+4),bc
+ ex de,hl
+ call os_checksum
+ ld (os_header+6),de
+ xor a
+ ld (os_raw),a
+ ld a,2
+ ld (os_validate),a
+ ld hl,0
+ ld (os_check),hl
+ call os_rle_encode_start
+ xor a
+ ld (os_validate),a
+ ld hl,(os_check)
+ ld de,(os_len)
+ or a
+ sbc hl,de
+ jr c,os_rle_smaller
+ ld a,1
+ ld (os_raw),a
+ ld hl,os_header+5
+ set 7,(hl)
+os_rle_smaller:
+ ld hl,(os_fcb)
+ call file_make
+ jp z,os_fatal
+ call file_reset
+ ld hl,os_header
+ ld b,8
+os_save_header:
+ ld a,(hl)
+ push hl
+ push bc
+ call file_put
+ pop bc
+ pop hl
+ inc hl
+ djnz os_save_header
+ call os_rle_encode_start
+ jp file_close
+os_rle_encode_start:
+ ld hl,(os_target)
+ ld bc,(os_len)
+os_rle_encode:
+ ld a,b
+ or c
+ ret z
+ ld a,(os_raw)
+ or a
+ jr nz,os_encode_raw
+ ld a,(hl)
+ ld (os_byte),a
+ ld e,1
+ push hl
+ push bc
+os_rle_count:
+ dec bc
+ ld a,b
+ or c
+ jr z,os_rle_counted
+ inc hl
+ ld a,(os_byte)
+ cp (hl)
+ jr nz,os_rle_counted
+ inc e
+ ld a,e
+ cp 255
+ jr nz,os_rle_count
+os_rle_counted:
+ pop bc
+ pop hl
+ ld a,e
+ cp 4
+ jr nc,os_rle_run
+ ld a,(os_byte)
+ cp 255
+ jr z,os_rle_run
+os_encode_raw:
+ ld a,(hl)
+ push hl
+ push bc
+ call os_emit
+ pop bc
+ pop hl
+ inc hl
+ dec bc
+ jr os_rle_encode
+os_rle_run:
+ ld a,e
+ ld (os_count),a
+ push hl
+ push bc
+ ld a,255
+ call os_emit
+ ld a,(os_count)
+ call os_emit
+ ld a,(os_byte)
+ call os_emit
+ pop bc
+ pop hl
+ ld a,(os_count)
+ ld e,a
+ ld d,0
+ add hl,de
+ push hl
+ ld h,b
+ ld l,c
+ or a
+ sbc hl,de
+ ld b,h
+ ld c,l
+ pop hl
+ jr os_rle_encode
+os_emit:
+ push af
+ ld a,(os_validate)
+ cp 2
+ jr nz,os_emit_write
+ ld hl,(os_check)
+ inc hl
+ ld (os_check),hl
+ pop af
+ ret
+os_emit_write:
+ pop af
+ jp file_put
+os_rle_load:
+ ld (os_target),de
+ ld (os_len),bc
+ call file_open
+ jp z,os_rle_missing
+ call file_reset
+ ld ix,os_header
+ ld b,8
+os_load_header:
+ push bc
+ call file_get
+ pop bc
+ ld (ix),a
+ inc ix
+ djnz os_load_header
+ ld hl,(os_header)
+ ld de,4441h
+ or a
+ sbc hl,de
+ jp nz,os_rle_missing
+ ld hl,(os_header+2)
+ ld de,SAVE_SCHEMA
+ or a
+ sbc hl,de
+ jp nz,os_rle_missing
+ ld hl,(os_header+4)
+ ld a,h
+ rlca
+ and 1
+ ld (os_raw),a
+ res 7,h
+ ld de,(os_len)
+ or a
+ sbc hl,de
+ jp nz,os_rle_missing
+ ld a,1
+ ld (os_validate),a
+ ld hl,0
+ ld (os_check),hl
+ ld ix,(os_target)
+os_rle_decode:
+ ld hl,(os_len)
+ ld a,h
+ or l
+ jr z,os_rle_loaded
+ call file_get
+ ld b,1
+ push af
+ ld a,(os_raw)
+ or a
+ jr nz,os_decode_raw
+ pop af
+ cp 255
+ jr z,os_rle_repeat
+ ld b,1
+ jr os_rle_write
+os_decode_raw:
+ pop af
+ jr os_rle_write
+os_rle_repeat:
+ call file_get
+ or a
+ jp z,os_rle_missing
+ ld (os_count),a
+ call file_get
+ ld b,a
+ ld a,(os_count)
+ ld c,a
+ ld a,b
+ ld b,c
+os_rle_write:
+ ld hl,(os_len)
+ ld e,b
+ ld d,0
+ or a
+ sbc hl,de
+ jp c,os_rle_missing
+ ld (os_len),hl
+os_rle_bytes:
+ push af
+ push bc
+ ld e,a
+ ld hl,(os_check)
+ add hl,hl
+ jr nc,os_rle_check
+ inc l
+os_rle_check:
+ ld a,l
+ xor e
+ ld l,a
+ ld (os_check),hl
+ ld a,(os_validate)
+ or a
+ jr nz,os_rle_nowrite
+ ld (ix),e
+os_rle_nowrite:
+ pop bc
+ pop af
+ inc ix
+ djnz os_rle_bytes
+ jr os_rle_decode
+os_rle_missing:
+ scf
+ ret
+os_rle_loaded:
+ ld a,(os_error)
+ or a
+ jr nz,os_rle_missing
+ ld a,(os_validate)
+ or a
+ ret z
+ ld hl,(os_header+6)
+ ld de,(os_check)
+ or a
+ sbc hl,de
+ jr nz,os_rle_missing
+ ld bc,(os_header+4)
+ res 7,b
+ ld (os_len),bc
+ call file_reset
+ ld b,8
+os_load_skip:
+ push bc
+ call file_get
+ pop bc
+ djnz os_load_skip
+ xor a
+ ld (os_validate),a
+ ld ix,(os_target)
+ jp os_rle_decode
+os_checksum:
+ ld de,0
+os_checksum_byte:
+ sla e
+ rl d
+ jr nc,os_checksum_xor
+ inc e
+os_checksum_xor:
+ ld a,(hl)
+ xor e
+ ld e,a
+ inc hl
+ dec bc
+ ld a,b
+ or c
+ jr nz,os_checksum_byte
+ or a
+ ret
+os_save:
+ ld hl,(historyhead)
+ ld (save_historyhead),hl
+ ld hl,(historycount)
+ ld (save_historycount),hl
+ ld hl,fcb_save
+ ld de,savestart
+ ld bc,saveend-savestart
+ call os_rle_save
+ ld hl,(os_offset)
+ call os_round_record
+ ld (copy_writerec),hl
+ ld hl,0
+ ld (copy_readrec),hl
+ ld hl,fcb_backup
+ call file_open
+ ret z
+ ld (copy_src),hl
+ ld hl,fcb_save
+ call file_open
+ ld (copy_dest),hl
+ jp os_copy_records
+os_load:
+ ld hl,fcb_save
+ ld de,savestart
+ ld bc,saveend-savestart
+ call os_rle_load
+ ret c
+ ld a,1
+ ld (side_dirty),a
+ call os_saved_backup
+ ld hl,(save_historyhead)
+ ld (historyhead),hl
+ ld hl,(save_historycount)
+ ld (historycount),hl
+ ld hl,(scene)
+ ld a,h
+ or l
+ ret z
+ ld de,(vregs+8)
+ push de
+ ld (vregs+8),hl
+ call os_scene_unpack
+ pop hl
+ ld (vregs+8),hl
+ ret
+os_button_unpack:
+ ld hl,button_defaults
+ ld de,active_button
+ ld bc,14
+ ldir
+ ld hl,(vregs+10)
+ ld a,(hl)
+ inc hl
+ ld (scene_bits),a
+ xor a
+ ld (scene_bits+1),a
+ ld (scene_bits+2),a
+ ld ix,active_button
+ ld b,7
+ call os_scene_fields
+ ld hl,active_button
+ ld (vregs+10),hl
+ ret
+os_scene_unpack:
+ ld hl,scene_defaults
+ ld de,active_scene
+ ld bc,34
+ ldir
+ ld hl,(vregs+8)
+ ld de,scene_bits
+ ld bc,3
+ ldir
+ ld ix,active_scene
+ ld b,17
+ call os_scene_fields
+ ld hl,active_scene
+ ld (vregs+8),hl
+ ret
+os_scene_fields:
+os_scene_field:
+ push hl
+ ld hl,scene_bits+2
+ srl (hl)
+ dec hl
+ rr (hl)
+ dec hl
+ rr (hl)
+ pop hl
+ jr nc,os_scene_default
+ ld a,(hl)
+ ld (ix),a
+ inc hl
+ ld a,(hl)
+ ld (ix+1),a
+ inc hl
+os_scene_default:
+ inc ix
+ inc ix
+ djnz os_scene_field
+ ret
+os_round_record:
+ ld de,127
+ add hl,de
+ ld b,7
+os_round_shift:
+ srl h
+ rr l
+ djnz os_round_shift
+ ret
+os_saved_backup:
+ ld hl,(os_offset)
+ call os_round_record
+ ld (copy_readrec),hl
+ ld hl,fcb_save
+ ld (copy_src),hl
+ call os_copy_read
+ or a
+ ret nz
+ ld hl,(os_dma)
+ ld de,4441h
+ or a
+ sbc hl,de
+ ret nz
+ ld hl,fcb_backup
+ call file_make
+ ret z
+ ld (copy_dest),hl
+ ld hl,0
+ ld (copy_writerec),hl
+ jp os_copy_records
+os_copy_setrec:
+ ld bc,33
+ add hl,bc
+ ld (hl),e
+ inc hl
+ ld (hl),d
+ inc hl
+ ld (hl),0
+ ret
+os_copy_read:
+ ld hl,(copy_src)
+ ld de,(copy_readrec)
+ call os_copy_setrec
+ ld de,(copy_src)
+ ld c,33
+ jp os_bdos
+os_copy_records:
+ ld a,37
+ ld (copy_remaining),a
+os_copy_loop:
+ call os_copy_read
+ or a
+ jr nz,os_copy_done
+ ld hl,(copy_dest)
+ ld de,(copy_writerec)
+ call os_copy_setrec
+ ld de,(copy_dest)
+ ld c,34
+ call os_bdos
+ or a
+ jr nz,os_copy_done
+ ld hl,(copy_readrec)
+ inc hl
+ ld (copy_readrec),hl
+ ld hl,(copy_writerec)
+ inc hl
+ ld (copy_writerec),hl
+ ld hl,copy_remaining
+ dec (hl)
+ jr nz,os_copy_loop
+os_copy_done:
+ ld de,(copy_dest)
+ ld c,16
+ jp os_bdos
+os_backup:
+ ld hl,fcb_backup
+ ld de,map
+ ld bc,4653
+ jp os_rle_save
+os_restore:
+ ld hl,fcb_backup
+ ld de,map
+ ld bc,4653
+ jp os_rle_load
+os_all_seen:
+ ld hl,mask
+ ld bc,465
+os_seen_loop:
+ ld a,(hl)
+ cp 255
+ jr nz,os_not_seen
+ inc hl
+ dec bc
+ ld a,b
+ or c
+ jr nz,os_seen_loop
+ ld a,(hl)
+ and 1
+ jr z,os_not_seen
+ ld hl,1
+ jr os_seen_result
+os_not_seen:
+ ld hl,0
+os_seen_result:
+ ld (vregs),hl
+ ld hl,0
+ ld (vregs+6),hl
+ ret
+os_map:
+ ld hl,(posx)
+ ld de,23
+ or a
+ sbc hl,de
+ jr nc,os_mapx_positive
+ ld hl,0
+os_mapx_positive:
+ ld a,h
+ or a
+ jr nz,os_mapx_clamp
+ ld a,l
+ cp 14
+ jr c,os_mapx_ok
+os_mapx_clamp:
+ ld hl,14
+os_mapx_ok:
+ ld (os_mapx),hl
+ ld hl,(posy)
+ ld de,8
+ or a
+ sbc hl,de
+ jr nc,os_mapy_positive
+ ld hl,0
+os_mapy_positive:
+ ld a,h
+ or a
+ jr nz,os_mapy_clamp
+ ld a,l
+ cp 45
+ jr c,os_mapy_ok
+os_mapy_clamp:
+ ld hl,45
+os_mapy_ok:
+ ld (os_mapy),hl
+ ld b,l
+ ld hl,0
+ ld de,61
+ ld a,b
+ or a
+ jr z,os_map_start
+os_map_multiply:
+ add hl,de
+ djnz os_map_multiply
+os_map_start:
+ ld de,(os_mapx)
+ add hl,de
+ ld bc,16
+ ld de,screen+158
+os_map_row:
+ push bc
+ ld b,47
+os_map_tile:
+ push hl
+ push de
+ push bc
+ ld a,l
+ and 7
+ ld c,a
+ ld a,1
+ jr z,os_map_mask
+os_map_mask_shift:
+ add a,a
+ dec c
+ jr nz,os_map_mask_shift
+os_map_mask:
+ ld c,a
+ push hl
+ srl h
+ rr l
+ srl h
+ rr l
+ srl h
+ rr l
+ ld de,mask
+ add hl,de
+ ld a,(hl)
+ and c
+ pop hl
+ ld a,32
+ jr z,os_map_hidden
+ ld de,map
+ add hl,de
+ ld a,(hl)
+os_map_hidden:
+ pop bc
+ pop de
+ pop hl
+ ld (de),a
+ inc hl
+ inc de
+ djnz os_map_tile
+ ld bc,14
+ add hl,bc
+ ex de,hl
+ ld bc,5
+ add hl,bc
+ ex de,hl
+ pop bc
+ dec bc
+ ld a,b
+ or c
+ jr nz,os_map_row
+ ld hl,(posy)
+ ld de,(os_mapy)
+ or a
+ sbc hl,de
+ ld b,l
+ ld hl,screen+158
+ ld de,52
+ ld a,b
+ or a
+ jr z,os_map_marker
+os_map_mark_row:
+ add hl,de
+ djnz os_map_mark_row
+os_map_marker:
+ ld de,(posx)
+ add hl,de
+ ld de,(os_mapx)
+ or a
+ sbc hl,de
+ ld (hl),192
+ ret
+ defs 1253h-$,0
+ include "WORDS.INC"
+ include "SCENES.INC"
+ include "GAME.INC"
+os_clock_probe:
+ push af
+ ld a,i
+ push af
+ di
+ out (0),a
+ ld a,(2c01h)
+ bit 7,a
+ jr z,os_clock_restore
+ ld a,(2c00h)
+ out (1),a
+ push hl
+ ld a,(os_frame_fraction)
+ add a,18
+ cp 60
+ jr c,os_clock_fraction
+ sub 60
+ ld hl,(os_clock)
+ inc hl
+ ld (os_clock),hl
+os_clock_fraction:
+ ld (os_frame_fraction),a
+ pop hl
+ jr os_clock_interrupts
+os_clock_restore:
+ out (1),a
+os_clock_interrupts:
+ pop af
+ jp po,os_clock_noei
+ ei
+os_clock_noei:
+ pop af
+ ret
+ include "BSS.INC"
+program_end:
+ assert os_clock_probe >= 4000h
+ assert program_end+768 < 0e000h
+ savebin "../../build/osborne.raw",180h,bss-180h
